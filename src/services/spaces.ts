@@ -1,6 +1,6 @@
-import { count, eq, or, sql } from "drizzle-orm";
+import { and, count, eq, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { allocations, stockMovements, storageSpaces } from "@/db/schema";
+import { allocations, stockMovements, storageSpaces, warehouses } from "@/db/schema";
 import { HttpError } from "@/lib/guards";
 import type { SpaceCreate, SpaceUpdate } from "@/lib/validation/warehouse";
 import { assignedCapacity, lockWarehouse, type Tx } from "./warehouses";
@@ -132,4 +132,24 @@ export async function deleteSpace(id: string) {
 
     await tx.delete(storageSpaces).where(eq(storageSpaces.id, id));
   });
+}
+
+// Active spaces in active warehouses, with how much each one holds. Used by allocate, move and the dashboard.
+export function listSpaces() {
+  return db
+    .select({
+      id: storageSpaces.id,
+      code: storageSpaces.code,
+      spaceType: storageSpaces.spaceType,
+      capacity: storageSpaces.capacity,
+      warehouseId: warehouses.id,
+      warehouseName: warehouses.name,
+      usedCapacity: sql<number>`coalesce(sum(${allocations.quantity}), 0)`.mapWith(Number),
+    })
+    .from(storageSpaces)
+    .innerJoin(warehouses, eq(warehouses.id, storageSpaces.warehouseId))
+    .leftJoin(allocations, eq(allocations.spaceId, storageSpaces.id))
+    .where(and(eq(storageSpaces.isActive, true), eq(warehouses.isActive, true)))
+    .groupBy(storageSpaces.id, warehouses.id)
+    .orderBy(warehouses.name, storageSpaces.code);
 }
