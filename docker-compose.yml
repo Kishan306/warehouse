@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    container_name: warehouse-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: warehouse
+      POSTGRES_PASSWORD: warehouse
+      POSTGRES_DB: warehouse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://warehouse:warehouse@db:5432/warehouse
+      AUTH_SECRET: AUTH_SECRET
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

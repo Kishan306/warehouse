@@ -1,0 +1,1 @@
+ALTER TABLE "storage_spaces" ADD COLUMN "space_type" text DEFAULT 'general' NOT NULL;
