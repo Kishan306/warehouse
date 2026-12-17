@@ -11,16 +11,39 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warehouse -d warehouse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-off job: applies migrations and creates the first admin, then exits.
+  migrate:
+    build:
+      context: .
+      target: build
+    command: sh -c "npx drizzle-kit migrate && npm run db:seed"
+    environment:
+      DATABASE_URL: postgres://warehouse:warehouse@db:5432/warehouse
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@1245}
+    depends_on:
+      db:
+        condition: service_healthy
 
   app:
     build: .
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       DATABASE_URL: postgres://warehouse:warehouse@db:5432/warehouse
-      AUTH_SECRET: AUTH_SECRET
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (openssl rand -base64 32)}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   pgdata:

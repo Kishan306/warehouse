@@ -23,14 +23,14 @@ export async function NavBar() {
         <Link href="/" className="font-semibold">
           Warehouse
         </Link>
-        <nav className="flex flex-1 gap-4 overflow-x-auto text-sm text-gray-600">
+        <nav className="order-last flex w-full gap-4 overflow-x-auto text-sm text-gray-600 sm:order-none sm:w-auto sm:flex-1">
           {visibleLinks.map((link) => (
             <Link key={link.href} href={link.href} className="whitespace-nowrap hover:text-gray-900">
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="ml-auto flex items-center gap-3 text-sm">
           <span className="text-gray-600">
             {user.name} <span className="text-gray-400">({user.role})</span>
           </span>
