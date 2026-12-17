@@ -24,7 +24,7 @@ async function getSpace(tx: Tx, id: string) {
 
 async function lockSpace(tx: Tx, id: string) {
   const [space] = await tx
-    .select({ id: storageSpaces.id })
+    .select()
     .from(storageSpaces)
     .where(eq(storageSpaces.id, id))
     .for("update")
@@ -63,9 +63,10 @@ export async function createSpace(warehouseId: string, input: SpaceCreate) {
 export async function updateSpace(id: string, input: SpaceUpdate) {
   try {
     return await db.transaction(async (tx) => {
-      const existing = await getSpace(tx, id);
-      const warehouse = await lockWarehouse(tx, existing.warehouseId);
-      await lockSpace(tx, id)
+      // Lock order: warehouse first, then the space. Re-read the space after the lock.
+      const { warehouseId } = await getSpace(tx, id);
+      const warehouse = await lockWarehouse(tx, warehouseId);
+      const existing = await lockSpace(tx, id);
       const used = await usedInSpace(tx, id);
 
       if (input.capacity !== undefined && input.capacity < used) {

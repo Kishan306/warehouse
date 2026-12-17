@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/session";
 
-const AUTH_PAGES = ["/aloginsasas", "/register"];
+const AUTH_PAGES = ["/login", "/register"];
 const ADMIN_PREFIXES = ["/users", "/api/users"];
  
 export async function proxy(req: NextRequest) {

@@ -1,4 +1,4 @@
-import { optional, z } from "zod";
+import { z } from "zod";
 
 const quantity = z
   .int("Quantity must be a whole number.")
@@ -15,11 +15,9 @@ export const allocateSchema = z.object({
   targets: z.array(allocationTargetSchema).min(1).max(50).optional(),
   preferredWarehouseId: z.uuid("Invalid warehouse id.").optional(),
   allowSplit: z.boolean().default(true),
-}).refine((value) => {
-  (value.quantity === undefined) !== (value.targets === undefined), {
-    error: "Send either quantity (automatic) or targets (manual), not both.",
-    path: ["quantity"]
-  }
+}).refine((value) => (value.quantity === undefined) !== (value.targets === undefined), {
+  error: "Send either quantity (automatic) or targets (manual), not both.",
+  path: ["quantity"]
 })
 
 export const moveSchema = z.object({
@@ -35,7 +33,7 @@ export const moveSchema = z.object({
 export const movementListQuerySchema = z.object({
   itemId: z.uuid().optional(),
   storageSpaceId: z.uuid().optional(),
-  type: z.enum(["allocate", "move", "remove"]),
+  type: z.enum(["allocate", "move", "remove"]).optional(),
   limit: z.int().min(1).max(200).default(50),
   offset: z.int().min(0).default(0),
 })

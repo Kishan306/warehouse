@@ -122,7 +122,7 @@ async function addToSpace(tx: Tx, itemId: string, storageSpaceId: string, quanti
     .onConflictDoUpdate({
       target: [allocations.itemId, allocations.spaceId],
       set: {
-        quantity: sql`${allocations.quantity} + {quantity}`,
+        quantity: sql`${allocations.quantity} + ${quantity}`,
         updatedAt: new Date()
       }
     })
@@ -172,7 +172,7 @@ function planAutomatically(params: {
   if (totalAvailable < quantity) {
     throw new HttpError(
       409,
-      `Not enough space for ${quantity} units of "${item.name}". Only ${totalAvailable} free units are available in active "${item.requiredSpaceType}" spaces (${quantity - totalAvailable} short.)})`
+      `Not enough space for ${quantity} units of "${item.name}". Only ${totalAvailable} free units are available in active "${item.requiredSpaceType}" spaces (${quantity - totalAvailable} short).`
     )
   }
 
@@ -273,7 +273,7 @@ export async function allocateStock(input: AllocateInput, userId: string) {
         allowSplit: input.allowSplit
       });
     }
-    const totalToScore = plan.reduce((sum, entry) => sum + entry.quantity, 0);
+    const totalToStore = plan.reduce((sum, entry) => sum + entry.quantity, 0);
     for (const plannedAllocation of plan) {
       await addToSpace(tx, item.id, plannedAllocation.storageSpaceId, plannedAllocation.quantity)
     }
@@ -290,7 +290,7 @@ export async function allocateStock(input: AllocateInput, userId: string) {
 
     await tx.update(items)
       .set({
-        totalQuantity: sql`${items.totalQuantity} + ${totalToScore}`,
+        totalQuantity: sql`${items.totalQuantity} + ${totalToStore}`,
         updatedAt: new Date()
       })
       .where(eq(items.id, item.id))
@@ -331,7 +331,7 @@ export async function moveStock(input: MoveInput, userId: string) {
     if (storedInSource < input.quantity) {
       throw new HttpError(
         409,
-        `Only ${storedInSource} items are stored in space ${sourceSpace}.`
+        `Only ${storedInSource} units of this item are stored in space ${sourceSpace.code}.`
       )
     }
 
@@ -339,7 +339,7 @@ export async function moveStock(input: MoveInput, userId: string) {
     if (problem) throw new HttpError(409, `Cannot move there. ${problem}`)
 
     const usedBySpace = await loadUsedBySpace(tx, [destinationSpace.id])
-    const available = destinationSpace.capacity - (usedBySpace.get(item.id) ?? 0)
+    const available = destinationSpace.capacity - (usedBySpace.get(destinationSpace.id) ?? 0)
 
     if (input.quantity > available) {
       throw new HttpError(

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { z as zType } from "zod";
@@ -45,6 +46,8 @@ export function parseInput<S extends zType.ZodType>(schema: S, data: unknown): z
 }
 
 export function handleError(e: unknown) {
+  // Let Next.js handle its own internal errors (e.g. prerender aborts during build).
+  unstable_rethrow(e);
   if (e instanceof HttpError) {
     return NextResponse.json({ error: e.message, fields: e.fields }, { status: e.status });
   }

@@ -6,7 +6,7 @@ import { hashPassword } from "@/lib/password"
 
 async function main() {
     const email = (process.env.SEED_ADMIN_EMAIL ??  "admin@example.com").toLowerCase()
-    const password = process.env.SEED_ADMIN_PASS ?? "Admin@1245"
+    const password = process.env.SEED_ADMIN_PASSWORD ?? "Admin@1245"
 
     const [existing] = await db
         .select({ id: users.id})
