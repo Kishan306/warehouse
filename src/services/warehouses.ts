@@ -127,7 +127,7 @@ export async function updateWarehouse(id: string, input: WarehouseUpdate) {
 
 export async function deleteWarehouse(id: string) {
   await db.transaction(async (tx) => {
-    await lockWarehouse(tx, id);
+    const warehouse = await lockWarehouse(tx, id);
 
     const spaceIds = tx
       .select({ id: storageSpaces.id })
@@ -145,7 +145,7 @@ export async function deleteWarehouse(id: string) {
     if (used > 0) {
       throw new HttpError(
         409,
-        `This warehouse still has ${used} units stored. Move the stock first, or make the warehouse inactive.`
+        `This warehouse still has ${used} units stored. Move the stock first${warehouse.isActive ? ", or make the warehouse inactive" : ""}.`
       );
     }
 
@@ -162,7 +162,7 @@ export async function deleteWarehouse(id: string) {
     if (history.n > 0) {
       throw new HttpError(
         409,
-        "This warehouse has stock history and cannot be deleted. Make it inactive instead."
+        `This warehouse has stock history and cannot be deleted.${warehouse.isActive ? " Make it inactive instead." : ""}`
       );
     }
 

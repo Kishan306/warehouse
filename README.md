@@ -19,6 +19,8 @@ Prerequisites: Node.js 20.9 or newer, npm, and Docker.
 cp .env.example .env
 # Put a real secret in .env:
 openssl rand -base64 32        # paste the result as AUTH_SECRET
+# Also choose a database password (letters and numbers) and use it in
+# both POSTGRES_PASSWORD and DATABASE_URL.
 
 docker compose up -d db        # start PostgreSQL on port 5432
 npm install
@@ -32,11 +34,11 @@ Other database scripts: `npm run db:generate` (new migration after a schema chan
 ### Run everything with Docker
 
 ```bash
-cp .env.example .env           # set AUTH_SECRET as above
+cp .env.example .env           # set AUTH_SECRET and POSTGRES_PASSWORD as above
 docker compose up --build      # http://localhost:3000
 ```
 
-Compose starts the database, waits until it is healthy, runs a one-off `migrate` service (migrations and seed), and then starts the app. `docker compose up` stops with a message if `AUTH_SECRET` is not set.
+Compose starts the database, waits until it is healthy, runs a one-off `migrate` service (migrations and seed), and then starts the app. `docker compose up` stops with a message if `AUTH_SECRET` or `POSTGRES_PASSWORD` is not set. PostgreSQL uses the password only when it creates the volume the first time, so changing it later also needs `docker compose down -v` (this deletes the data).
 
 ### Default admin
 
@@ -184,8 +186,6 @@ All routes return JSON. Errors look like `{ "error": "message", "fields": { "fie
 | `/api/stock-movements` | GET | user | Filters: `itemId`, `storageSpaceId`, `type`, `limit`, `offset` |
 | `/api/users` | GET | admin | |
 | `/api/users/[id]` | PATCH | admin | `{ role?, isActive? }` |
-| `/api/dashboard` | GET | user | Totals and low-space alerts (above 90% used) |
-| `/api/status` | GET | user | Returns `{ "status": "running" }` |
 
 ## Design decisions
 

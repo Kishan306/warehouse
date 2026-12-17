@@ -15,7 +15,6 @@ export function MoveForm({ itemId, locations, spaces }: { itemId: string; locati
 
   // Fall back to the first location if the chosen one was emptied by a move.
   const source = locations.find((location) => location.storageSpaceId === fromId) ?? locations[0];
-  const destination = spaces.find((space) => space.id === toId);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,11 +77,6 @@ export function MoveForm({ itemId, locations, spaces }: { itemId: string; locati
           />
         </Field>
       </div>
-      {destination && (
-        <p className="text-sm text-gray-600">
-          {destination.code} has room for {destination.capacity - destination.usedCapacity} more units.
-        </p>
-      )}
       <button type="submit" className="btn-primary" disabled={isSaving}>
         {isSaving ? "Moving..." : "Move stock"}
       </button>

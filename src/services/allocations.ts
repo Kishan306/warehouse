@@ -234,7 +234,7 @@ async function planManually(
     if (requested > available) {
       throw new HttpError(
         409,
-        `Space ${space.code} in "${space.warehouseName}" has only ${available} free units, but ${requested} were requested`
+        `Space ${space.code} in "${space.warehouseName}" has only ${available} free units, but ${requested} were requested.`
       )
     }
     return toPlanned(space, requested)
@@ -344,7 +344,7 @@ export async function moveStock(input: MoveInput, userId: string) {
     if (input.quantity > available) {
       throw new HttpError(
         409,
-        `Space ${destinationSpace.code} in warehouse ${destinationSpace.warehouseName} has only ${available} free units. But ${input.quantity} are needed. Move a smaller amount or choose another space`
+        `Space ${destinationSpace.code} in warehouse ${destinationSpace.warehouseName} has only ${available} free units. But ${input.quantity} are needed. Move a smaller amount or choose another space.`
       )
     }
 

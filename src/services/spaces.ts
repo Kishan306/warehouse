@@ -110,9 +110,9 @@ export async function updateSpace(id: string, input: SpaceUpdate) {
 
 export async function deleteSpace(id: string) {
   await db.transaction(async (tx) => {
-    const space = await getSpace(tx, id);
-    await lockWarehouse(tx, space.warehouseId);
-    await lockSpace(tx, id)
+    const { warehouseId } = await getSpace(tx, id);
+    await lockWarehouse(tx, warehouseId);
+    const space = await lockSpace(tx, id);
 
     const used = await usedInSpace(tx, id);
     if (used > 0) {
@@ -126,7 +126,7 @@ export async function deleteSpace(id: string) {
     if (history.n > 0) {
       throw new HttpError(
         409,
-        "This space has stock history and cannot be deleted. Make it inactive instead."
+        `This space has stock history and cannot be deleted.${space.isActive ? " Make it inactive instead." : ""}`
       );
     }
 
